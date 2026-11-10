@@ -218,3 +218,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Données lourdes (partagées hors Git)
+data/raw/*
+data/processed/*
+data/outputs/*
+!data/**/.gitkeep
+*.nc
+*.grib
+*.tif
+*.tiff
+*.zip
+
+# Divers
+.venv/
+.vscode/
+*.log
