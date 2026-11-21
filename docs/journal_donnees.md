@@ -27,6 +27,8 @@
 | Pluie annuelle, température moyenne annuelle et indice de Fournier modifié (30 m) | WorldClim 2.1 découpé | somme et moyenne des 12 mois, MFI = somme(pluie_mois²)/pluie annuelle, ré-échantillonnage bilinéaire (script 05_facteur_R_et_climat.py) | Python (rasterio, scipy) | EPSG:26191 | data/processed/erosion/facteurs/ (precip_annuelle_mm_30m, temperature_moyenne_c_30m, mfi_30m) |
 | Facteur R (érosivité des pluies) | pluie annuelle | Renard et Freimund (1994) : R = 0,0483 P^1,61 si P < 850 mm, R = 587,8 - 1,219 P + 0,004105 P² sinon | Python | EPSG:26191 | data/processed/erosion/facteurs/facteur_R_30m.tif |
 | Facteur K (érodibilité du sol) | SoilGrids 0-30 cm (moyenne pondérée) | équation de Williams (1995), × 0,1317 (unités SI), valeurs manquantes comblées par le plus proche voisin, 250 m vers 30 m bilinéaire (script 06_facteur_K.py) | Python | EPSG:26191 | data/processed/erosion/facteurs/facteur_K_30m.tif |
+| Facteur LS (relief) | MNT Copernicus 30 m | pente (méthode de Horn), remplissage des dépressions, accumulation des flux D8 (WhiteboxTools), L de Desmet et Govers (1996), S de McCool et al. (1987), longueur de pente limitée à 333 m (script 07_facteur_LS.py) | Python (rasterio, numpy), WhiteboxTools | EPSG:26191 | data/processed/erosion/facteurs/facteur_LS_30m.tif |
+| Facteur C (végétation) | NDVI moyen 2025 + occupation du sol 2021 | C = exp(-2 NDVI / (1 - NDVI)) (Van der Knijff et al. 2000), NDVI limité à 0-0,85, C limité à 0,001-1, pixels sans NDVI comblés par la moyenne de leur classe, eau et bâti non modélisés (script 08_facteur_C.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/facteurs/facteur_C_30m.tif |
 
 ## Limites et remarques
 - Le MNT Copernicus est un modèle numérique de surface (DSM) : il inclut la canopée et le bâti, pas seulement le sol.
@@ -40,6 +42,11 @@
 - Les données d'entrée ne portent pas sur la même période (de 1970-2000 pour le climat à 2025 pour la végétation) : les modèles décrivent une situation actuelle moyenne, pas une année précise.
 - Le facteur R est estimé à partir de la pluie annuelle moyenne 1970-2000 (WorldClim, 1 km), sans données d'intensité des pluies. Les équations de Renard et Freimund ont été calibrées sur des stations des États-Unis : elles donnent un ordre de grandeur et non une valeur mesurée pour le Maroc. Une comparaison avec la carte mondiale d'érosivité (ESDAC, GloREDa) pourra être faite.
 - Le facteur K dépend de SoilGrids (250 m, modélisé) : sa précision est limitée en montagne. Les pixels sans valeur de sol (barrages, bâti) sont comblés par le plus proche voisin.
+- Le MNT Copernicus est un modèle de surface (il inclut arbres et bâtiments) à 30 m : les pentes sont lissées et la longueur de pente est limitée à 333 m ; l'écoulement est calculé en D8 (un seul sens par pixel).
+- Le facteur C est dérivé d'un NDVI moyen annuel : il ne rend pas compte de la saisonnalité (cultures et prairies nues une partie de l'année) et surestime sans doute C en zone de prairie et de culture.
+- Le facteur P est pris égal à 1 partout, faute de données sur les pratiques de conservation (terrasses, labour en courbes de niveau).
+- Le facteur C calculé à partir du NDVI moyen annuel (C moyen de 0,41 sur le bassin ; 0,125 sous forêt et 0,49 sur prairie) est plus élevé que les valeurs de la littérature. Il a été comparé à un facteur C par table d'occupation du sol (voir étape 9).
+- Le facteur LS est calculé sur un MNT de surface à 30 m : il contient du bruit de pente sous forêt et quelques valeurs extrêmes (maximum 117), limitées à l'étape 9.
 
 ## Références
 - Lehner, B., Grill, G. (2013). Global river hydrography and network routing. Hydrological Processes, 27(15), 2171-2186. https://doi.org/10.1002/hyp.9740
@@ -52,3 +59,9 @@
 - Renard, K.G., Freimund, J.R. (1994). Using monthly precipitation data to estimate the R-factor in the revised USLE. Journal of Hydrology, 157, 287-306.
 - Arnoldus, H.M.J. (1980). An approximation of the rainfall factor in the Universal Soil Loss Equation. In: De Boodt, M., Gabriels, D. (eds), Assessment of Erosion. Wiley, 127-132.
 - Williams, J.R. (1995). The EPIC model. In: Singh, V.P. (ed.), Computer Models of Watershed Hydrology. Water Resources Publications, 909-1000.
+- Desmet, P.J.J., Govers, G. (1996). A GIS procedure for automatically calculating the USLE LS factor on topographically complex landscape units. Journal of Soil and Water Conservation, 51(5), 427-433.
+- McCool, D.K., Brown, L.C., Foster, G.R., Mutchler, C.K., Meyer, L.D. (1987). Revised slope steepness factor for the Universal Soil Loss Equation. Transactions of the ASAE, 30(5), 1387-1396.
+- Panagos, P., Borrelli, P., Meusburger, K. (2015). A new European slope length and steepness factor (LS-factor) for modeling soil erosion by water. Geosciences, 5(2), 117-126.
+- Van der Knijff, J.M., Jones, R.J.A., Montanarella, L. (2000). Soil erosion risk assessment in Europe. EUR 19044 EN, Office for Official Publications of the European Communities.
+- Lindsay, J.B. (2016). Whitebox GAT: A case study in geomorphometric analysis. Computers & Geosciences, 95, 75-84.
+- Renard, K.G., Foster, G.R., Weesies, G.A., McCool, D.K., Yoder, D.C. (1997). Predicting soil erosion by water: a guide to conservation planning with the Revised Universal Soil Loss Equation (RUSLE). USDA Agriculture Handbook 703.
