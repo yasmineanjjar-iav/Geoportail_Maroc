@@ -29,6 +29,7 @@
 | Facteur K (érodibilité du sol) | SoilGrids 0-30 cm (moyenne pondérée) | équation de Williams (1995), × 0,1317 (unités SI), valeurs manquantes comblées par le plus proche voisin, 250 m vers 30 m bilinéaire (script 06_facteur_K.py) | Python | EPSG:26191 | data/processed/erosion/facteurs/facteur_K_30m.tif |
 | Facteur LS (relief) | MNT Copernicus 30 m | pente (méthode de Horn), remplissage des dépressions, accumulation des flux D8 (WhiteboxTools), L de Desmet et Govers (1996), S de McCool et al. (1987), longueur de pente limitée à 333 m (script 07_facteur_LS.py) | Python (rasterio, numpy), WhiteboxTools | EPSG:26191 | data/processed/erosion/facteurs/facteur_LS_30m.tif |
 | Facteur C (végétation) | NDVI moyen 2025 + occupation du sol 2021 | C = exp(-2 NDVI / (1 - NDVI)) (Van der Knijff et al. 2000), NDVI limité à 0-0,85, C limité à 0,001-1, pixels sans NDVI comblés par la moyenne de leur classe, eau et bâti non modélisés (script 08_facteur_C.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/facteurs/facteur_C_30m.tif |
+| Carte d'érosion RUSLE (4 variantes du facteur C) et classes d'érosion | facteurs R, K, LS, C (étapes 7 et 8), occupation du sol | A = R x K x LS x C x P, P = 1, LS limité à 50 ; variantes : C par NDVI, C par table d'occupation du sol (bas, central, haut) ; classes < 5, 5-10, 10-20, 20-50, > 50 t/ha/an (script 09_carte_erosion_rusle.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/rusle/ |
 
 ## Limites et remarques
 - Le MNT Copernicus est un modèle numérique de surface (DSM) : il inclut la canopée et le bâti, pas seulement le sol.
@@ -47,6 +48,10 @@
 - Le facteur P est pris égal à 1 partout, faute de données sur les pratiques de conservation (terrasses, labour en courbes de niveau).
 - Le facteur C calculé à partir du NDVI moyen annuel (C moyen de 0,41 sur le bassin ; 0,125 sous forêt et 0,49 sur prairie) est plus élevé que les valeurs de la littérature. Il a été comparé à un facteur C par table d'occupation du sol (voir étape 9).
 - Le facteur LS est calculé sur un MNT de surface à 30 m : il contient du bruit de pente sous forêt et quelques valeurs extrêmes (maximum 117), limitées à l'étape 9.
+- L'érosion est calculée avec le modèle RUSLE à l'échelle du pixel de 30 m : il estime la perte de sol par érosion en nappe et en rigoles, pas les glissements, les ravines profondes ni le dépôt. Aucune validation par des mesures de terrain (parcelles, envasement de barrages) n'a été faite à ce stade.
+- Le facteur P est pris égal à 1 (aucune pratique de conservation), ce qui surestime l'érosion là où il existe des terrasses ou un labour en courbes de niveau.
+- La variante C par NDVI annuel moyen donne un facteur C nettement plus élevé que les valeurs de la littérature ; la variante par table dépend de la précision de la classification WorldCover (confusion entre cultures et prairies) et des valeurs choisies.
+- Le facteur LS est limité à 50 : les quelques valeurs supérieures (falaises, bruit du MNT de surface) sont écrêtées.
 
 ## Références
 - Lehner, B., Grill, G. (2013). Global river hydrography and network routing. Hydrological Processes, 27(15), 2171-2186. https://doi.org/10.1002/hyp.9740
@@ -65,3 +70,4 @@
 - Van der Knijff, J.M., Jones, R.J.A., Montanarella, L. (2000). Soil erosion risk assessment in Europe. EUR 19044 EN, Office for Official Publications of the European Communities.
 - Lindsay, J.B. (2016). Whitebox GAT: A case study in geomorphometric analysis. Computers & Geosciences, 95, 75-84.
 - Renard, K.G., Foster, G.R., Weesies, G.A., McCool, D.K., Yoder, D.C. (1997). Predicting soil erosion by water: a guide to conservation planning with the Revised Universal Soil Loss Equation (RUSLE). USDA Agriculture Handbook 703.
+- Panagos, P., Borrelli, P., Meusburger, K., Alewell, C., Lugato, E., Montanarella, L. (2015). Estimating the soil erosion cover-management factor at the European scale. Land Use Policy, 48, 38-50. https://doi.org/10.1016/j.landusepol.2015.05.021
