@@ -12,6 +12,8 @@
 | Texture du sol (sable, limon, argile) et carbone organique, 0-30 cm | SoilGrids 2.0 (ISRIC) | https://soilgrids.org et https://files.isric.org/soilgrids/latest/data/ | 15/11/2026 | 250 m, profondeurs 0-5, 5-15, 15-30 cm (moyenne) | CC BY 4.0 | récupérées en ligne par script, voir ci-dessous |
 | Occupation du sol 2021 | ESA WorldCover 2021 v200 | https://worldcover2021.esa.int/download | 15/11/2026 | 10 m, 11 classes | CC BY 4.0 | récupérée en ligne par script (tuiles AWS), voir ci-dessous |
 | Images Sentinel-2 L2A 2025 (rouge, proche infrarouge, classification des scènes) | Copernicus Sentinel-2 via le catalogue Earth Search (Element84, AWS) | https://earth-search.aws.element84.com/v1 | 18/11/2026 | 10 à 20 m, la scène la moins nuageuse de chaque mois et de chaque tuile | libre (données Copernicus Sentinel) | lues en ligne par script |
+| Pluies quotidiennes 2015-2024 (PRECTOTCORR) | NASA POWER, API daily/point, communauté AG | https://power.larc.nasa.gov | (date du jour) | 0,5 x 0,625 degré, quotidien | libre, citation NASA POWER | data/raw/climat/power/ (une série par cellule) |
+| Sous-bassins niveau 8 | HydroBASINS (déjà téléchargé) | https://hydrosheds.org/page/hydrobasins | 10/11/2026 | vecteur | CC BY 4.0 / licence HydroSHEDS | data/raw/limites/hybas_af_lev08_v1c.shp |
 
 ## Données produites ou dérivées
 
@@ -31,6 +33,8 @@
 | Facteur C (végétation) | NDVI moyen 2025 + occupation du sol 2021 | C = exp(-2 NDVI / (1 - NDVI)) (Van der Knijff et al. 2000), NDVI limité à 0-0,85, C limité à 0,001-1, pixels sans NDVI comblés par la moyenne de leur classe, eau et bâti non modélisés (script 08_facteur_C.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/facteurs/facteur_C_30m.tif |
 | Carte d'érosion RUSLE (4 variantes du facteur C) et classes d'érosion | facteurs R, K, LS, C (étapes 7 et 8), occupation du sol | A = R x K x LS x C x P, P = 1, LS limité à 50 ; variantes : C par NDVI, C par table d'occupation du sol (bas, central, haut) ; classes < 5, 5-10, 10-20, 20-50, > 50 t/ha/an (script 09_carte_erosion_rusle.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/rusle/ |
 | Carte d'érosion de Gavrilović (EPM), 3 variantes du coefficient X | température, pluie annuelle, pente (MNT lissé sur 150 m), occupation du sol, facteur K, NDVI | Z = Y x X x (phi + racine(I)) ; W = T x H x pi x Z^1,5 ; X par table de Gavrilović (1988) selon l'occupation du sol (bornes basse, centrale, haute) ; Y = 0,2 à 0,9 mis à l'échelle du facteur K ; phi = 0,9 - 1,6 x NDVI limité à 0,1-0,9 ; classes de W d'après la littérature marocaine (script 10_gavrilovic.py) | Python (rasterio, numpy, scipy) | EPSG:26191 | data/processed/erosion/gavrilovic/ |
+| Attributs des sous-bassins | facteurs K, LS, C, occupation du sol, texture du sol, pluie, MNT, cartes RUSLE et Gavrilović | moyennes par sous-bassin (K, LS, C et produit K x LS x C), CN par occupation du sol et groupe hydrologique (texture SoilGrids), relief et longueur (script 11a_sousbassins_attributs.py) | Python (geopandas, rasterio) | EPSG:26191 | data/processed/erosion/musle/sousbassins_attributs.gpkg |
+| Carte d'érosion MUSLE par sous-bassin (3 configurations) | attributs des sous-bassins, pluies NASA POWER | MUSLE de Williams (1975) en jours : Q par SCS-CN, débit de pointe par la formule rationnelle modifiée de SWAT, temps de concentration de Kirpich, pluie mise à l'échelle sur WorldClim (script 11b_musle.py) | Python (numpy) | EPSG:26191 | data/processed/erosion/musle/erosion_musle_sousbassins.gpkg et .csv |
 
 ## Limites et remarques
 - Le MNT Copernicus est un modèle numérique de surface (DSM) : il inclut la canopée et le bâti, pas seulement le sol.
@@ -57,6 +61,10 @@
 - Le coefficient phi (type et étendue de l'érosion), normalement issu d'observations de terrain ou d'images, est estimé à partir du NDVI : il traduit la couverture végétale plutôt que l'érosion observée.
 - La méthode a été conçue pour des bassins entiers (coefficients moyens) ; son application pixel par pixel à 30 m est une adaptation SIG courante mais plus bruitée. La pente est lissée sur 150 m pour s'approcher d'une pente moyenne d'unité.
 - Aucune validation par des mesures de terrain (envasement de barrages, stations hydrométriques) n'a été faite.
+- La MUSLE est une équation d'événement, conçue pour des bassins de petite taille et calée sur des données de terrain ; son application à des sous-bassins de plusieurs centaines de km2, sur des pluies quotidiennes très lissées (0,5 degré, rééchelonnées sur WorldClim), est une approximation.
+- Les groupes hydrologiques du sol sont déduits de la texture SoilGrids (sans mesure d'infiltration) et la condition d'humidité est supposée normale. Les CN viennent de tables américaines (TR-55) appliquées au Maroc.
+- Le temps de concentration est estimé avec la formule de Kirpich à partir de la longueur du sous-bassin (rectangle englobant) et de son dénivelé : il peut être éloigné du cheminement réel de l'eau. Le facteur de fragments grossiers (CFRG) est pris égal à 1.
+- Le résultat est une érosion moyenne par sous-bassin, et non une carte à 30 m.
 
 ## Références
 - Lehner, B., Grill, G. (2013). Global river hydrography and network routing. Hydrological Processes, 27(15), 2171-2186. https://doi.org/10.1002/hyp.9740
@@ -79,3 +87,8 @@
 - Gavrilović, Z. (1988). Use of an empirical method (erosion potential method) for calculating sediment production and transportation in unstudied or torrential streams. International Conference on River Regime, 411-422.
 - Dragičević, N., Karleuša, B., Ožanić, N. (2016). A review of the Gavrilović method (Erosion Potential Method) application. Građevinar, 68(9), 715-725.
 - El Motaki, H., El-Fengour, A., Ouiaboub, L., El-Fengour, M. (2025). Soil erosion assessment using EPM model in Onsar Wadi basin in the Prerif mountains, Morocco. Cadernos de Geografia, 52. https://dx.doi.org/10.14195/0871-1623_52_5
+- Williams, J.R. (1975). Sediment-yield prediction based on watershed hydrology. Transactions of the ASAE, 18(6), 1100-1104.
+- Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R. (2011). Soil and Water Assessment Tool Theoretical Documentation, Version 2009. Texas Water Resources Institute.
+- USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds (TR-55).
+- Kirpich, Z.P. (1940). Time of concentration of small agricultural watersheds. Civil Engineering, 10(6), 362.
+- NASA Langley Research Center, POWER Project. https://power.larc.nasa.gov
