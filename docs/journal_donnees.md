@@ -30,6 +30,7 @@
 | Facteur LS (relief) | MNT Copernicus 30 m | pente (méthode de Horn), remplissage des dépressions, accumulation des flux D8 (WhiteboxTools), L de Desmet et Govers (1996), S de McCool et al. (1987), longueur de pente limitée à 333 m (script 07_facteur_LS.py) | Python (rasterio, numpy), WhiteboxTools | EPSG:26191 | data/processed/erosion/facteurs/facteur_LS_30m.tif |
 | Facteur C (végétation) | NDVI moyen 2025 + occupation du sol 2021 | C = exp(-2 NDVI / (1 - NDVI)) (Van der Knijff et al. 2000), NDVI limité à 0-0,85, C limité à 0,001-1, pixels sans NDVI comblés par la moyenne de leur classe, eau et bâti non modélisés (script 08_facteur_C.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/facteurs/facteur_C_30m.tif |
 | Carte d'érosion RUSLE (4 variantes du facteur C) et classes d'érosion | facteurs R, K, LS, C (étapes 7 et 8), occupation du sol | A = R x K x LS x C x P, P = 1, LS limité à 50 ; variantes : C par NDVI, C par table d'occupation du sol (bas, central, haut) ; classes < 5, 5-10, 10-20, 20-50, > 50 t/ha/an (script 09_carte_erosion_rusle.py) | Python (rasterio, numpy) | EPSG:26191 | data/processed/erosion/rusle/ |
+| Carte d'érosion de Gavrilović (EPM), 3 variantes du coefficient X | température, pluie annuelle, pente (MNT lissé sur 150 m), occupation du sol, facteur K, NDVI | Z = Y x X x (phi + racine(I)) ; W = T x H x pi x Z^1,5 ; X par table de Gavrilović (1988) selon l'occupation du sol (bornes basse, centrale, haute) ; Y = 0,2 à 0,9 mis à l'échelle du facteur K ; phi = 0,9 - 1,6 x NDVI limité à 0,1-0,9 ; classes de W d'après la littérature marocaine (script 10_gavrilovic.py) | Python (rasterio, numpy, scipy) | EPSG:26191 | data/processed/erosion/gavrilovic/ |
 
 ## Limites et remarques
 - Le MNT Copernicus est un modèle numérique de surface (DSM) : il inclut la canopée et le bâti, pas seulement le sol.
@@ -52,6 +53,10 @@
 - Le facteur P est pris égal à 1 (aucune pratique de conservation), ce qui surestime l'érosion là où il existe des terrasses ou un labour en courbes de niveau.
 - La variante C par NDVI annuel moyen donne un facteur C nettement plus élevé que les valeurs de la littérature ; la variante par table dépend de la précision de la classification WorldCover (confusion entre cultures et prairies) et des valeurs choisies.
 - Le facteur LS est limité à 50 : les quelques valeurs supérieures (falaises, bruit du MNT de surface) sont écrêtées.
+- Le coefficient Y d'érodibilité des roches, normalement déduit de la lithologie, est remplacé par un indicateur dérivé du facteur K (donc de SoilGrids) : il ne tient pas compte de la nature des roches (marnes, schistes) qui domine l'érosion dans le Prérif.
+- Le coefficient phi (type et étendue de l'érosion), normalement issu d'observations de terrain ou d'images, est estimé à partir du NDVI : il traduit la couverture végétale plutôt que l'érosion observée.
+- La méthode a été conçue pour des bassins entiers (coefficients moyens) ; son application pixel par pixel à 30 m est une adaptation SIG courante mais plus bruitée. La pente est lissée sur 150 m pour s'approcher d'une pente moyenne d'unité.
+- Aucune validation par des mesures de terrain (envasement de barrages, stations hydrométriques) n'a été faite.
 
 ## Références
 - Lehner, B., Grill, G. (2013). Global river hydrography and network routing. Hydrological Processes, 27(15), 2171-2186. https://doi.org/10.1002/hyp.9740
@@ -71,3 +76,6 @@
 - Lindsay, J.B. (2016). Whitebox GAT: A case study in geomorphometric analysis. Computers & Geosciences, 95, 75-84.
 - Renard, K.G., Foster, G.R., Weesies, G.A., McCool, D.K., Yoder, D.C. (1997). Predicting soil erosion by water: a guide to conservation planning with the Revised Universal Soil Loss Equation (RUSLE). USDA Agriculture Handbook 703.
 - Panagos, P., Borrelli, P., Meusburger, K., Alewell, C., Lugato, E., Montanarella, L. (2015). Estimating the soil erosion cover-management factor at the European scale. Land Use Policy, 48, 38-50. https://doi.org/10.1016/j.landusepol.2015.05.021
+- Gavrilović, Z. (1988). Use of an empirical method (erosion potential method) for calculating sediment production and transportation in unstudied or torrential streams. International Conference on River Regime, 411-422.
+- Dragičević, N., Karleuša, B., Ožanić, N. (2016). A review of the Gavrilović method (Erosion Potential Method) application. Građevinar, 68(9), 715-725.
+- El Motaki, H., El-Fengour, A., Ouiaboub, L., El-Fengour, M. (2025). Soil erosion assessment using EPM model in Onsar Wadi basin in the Prerif mountains, Morocco. Cadernos de Geografia, 52. https://dx.doi.org/10.14195/0871-1623_52_5
