@@ -1,0 +1,13 @@
+couche;condition;requetes;reussies;part_hit_pct;mediane_ms;moyenne_ms;p95_ms
+erosion_rusle_classes;WMS direct (sans cache);40;40;0;71,3;73,3;108,8
+erosion_rusle_classes;WMTS, 1re requête (MISS);40;40;40;388,7;347,4;766,3
+erosion_rusle_classes;WMTS, 2e requête (HIT);40;40;100;11,7;11,7;13,9
+erosion_gavrilovic_classes;WMS direct (sans cache);40;40;0;67,4;68,7;102,2
+erosion_gavrilovic_classes;WMTS, 1re requête (MISS);40;40;40;325,0;348,3;908,5
+erosion_gavrilovic_classes;WMTS, 2e requête (HIT);40;40;100;10,5;10,9;13,6
+erosion_sousbassins;WMS direct (sans cache);40;40;0;45,6;44,4;59,6
+erosion_sousbassins;WMTS, 1re requête (MISS);40;40;40;211,3;166,6;345,9
+erosion_sousbassins;WMTS, 2e requête (HIT);40;40;100;11,2;11,5;14,6
+erosion_rusle_classes;WMTS après seeding (HIT);40;40;100;11,1;11,5;14,2
+erosion_gavrilovic_classes;WMTS après seeding (HIT);40;40;100;18,0;18,2;24,2
+erosion_sousbassins;WMTS après seeding (HIT);40;40;100;9,7;9,6;11,9

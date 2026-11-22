@@ -1,0 +1,19 @@
+test;couche;resultat;duree_ms
+GetFeatureInfo;erosion_rusle_t_ha_an;{'GRAY_INDEX': 123.9832};107
+GetFeatureInfo;erosion_rusle_classes;{'GRAY_INDEX': 5};21
+GetFeatureInfo;erosion_gavrilovic_m3_km2_an;{'GRAY_INDEX': 7108.499};69
+GetFeatureInfo;erosion_gavrilovic_classes;{'GRAY_INDEX': 5};26
+GetFeatureInfo;facteur_R;{'GRAY_INDEX': 1499.1005};104
+GetFeatureInfo;facteur_K;{'GRAY_INDEX': 0.018};88
+GetFeatureInfo;facteur_LS;{'GRAY_INDEX': 18.3846};69
+GetFeatureInfo;facteur_C_ndvi;{'GRAY_INDEX': 0.4657};113
+GetFeatureInfo;ndvi_moyen_2025;{'GRAY_INDEX': 0.2765};131
+GetFeatureInfo;occupation_sol_2021;{'GRAY_INDEX': 40};34
+GetFeatureInfo;mnt_altitude_m;{'GRAY_INDEX': 521.1771};61
+GetFeatureInfo;erosion_sousbassins;{'id': 20, 'surf_km2': 238.053, 'pluie_mm': 563.739, 'rusle_tha': 33.043, 'gav_tha': 62.006, 'musle_tha': 9.573, 'cl_rusle': 4, 'cl_gav': 5, 'cl_musle': 2, 'nb_top10': 1};40
+WFS;Sous-bassins du consensus (top 10 d'au moins 2 méthodes);11 sous-bassins : [12, 16, 17, 18, 19, 21, 22, 23, 24, 27, 41];26
+WFS;RUSLE > 30 t/ha/an et surface > 500 km2;11 sous-bassins : [11, 12, 17, 19, 22, 23, 24, 34, 35, 40, 41];36
+WFS;MUSLE entre 10 et 25 t/ha/an;10 sous-bassins : [12, 16, 17, 18, 19, 21, 22, 23, 27, 41];32
+WFS;Sous-bassins 16, 17, 18, 19, 22 et 23;0 sous-bassins : [];35
+WFS;Classe d'érosion RUSLE très forte (5);5 sous-bassins : [17, 18, 19, 22, 34];31
+WFS;Rectangle (bbox) autour de Fès;15 sous-bassins : [7, 10, 11, 12, 13, 20, 21, 23, 24, 25, 26, 27, 28, 29, 31];61

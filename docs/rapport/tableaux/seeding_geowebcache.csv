@@ -1,0 +1,4 @@
+couche;zoom_min;zoom_max;tuiles_prevues;duree_s;tuiles_par_s;taille_disque_Mo
+erosion_rusle_classes;5;11;1238;36;34,2;9,7
+erosion_gavrilovic_classes;5;11;1238;33;37,3;6,2
+erosion_sousbassins;5;11;1238;21;58,6;4,3
