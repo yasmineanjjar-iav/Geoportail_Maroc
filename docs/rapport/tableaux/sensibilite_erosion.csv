@@ -1,0 +1,14 @@
+variante;moyenne_t_ha_an;perte_totale_Mt_an
+RUSLE, C par NDVI;71,8;266,9
+RUSLE, C par table (bas);13,2;48,9
+RUSLE, C par table (central);23,9;88,7
+RUSLE, C par table (haut);45,0;167,4
+Gavrilović, X bas;20,7;77,1
+Gavrilović, X central;32,3;120,1
+Gavrilović, X haut;45,8;170,4
+Gavrilović, Y fixé à 0.3;17,5;65,0
+Gavrilović, Y fixé à 0.5;37,6;139,8
+Gavrilović, Y fixé à 0.7;62,2;231,5
+MUSLE, Ia = 0,20 S (base);5,3;19,9
+MUSLE, Ia = 0,05 S;9,8;36,9
+MUSLE, alpha_0,5 = 0,4;5,5;20,9

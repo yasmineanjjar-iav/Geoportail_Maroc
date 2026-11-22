@@ -35,6 +35,7 @@
 | Carte d'érosion de Gavrilović (EPM), 3 variantes du coefficient X | température, pluie annuelle, pente (MNT lissé sur 150 m), occupation du sol, facteur K, NDVI | Z = Y x X x (phi + racine(I)) ; W = T x H x pi x Z^1,5 ; X par table de Gavrilović (1988) selon l'occupation du sol (bornes basse, centrale, haute) ; Y = 0,2 à 0,9 mis à l'échelle du facteur K ; phi = 0,9 - 1,6 x NDVI limité à 0,1-0,9 ; classes de W d'après la littérature marocaine (script 10_gavrilovic.py) | Python (rasterio, numpy, scipy) | EPSG:26191 | data/processed/erosion/gavrilovic/ |
 | Attributs des sous-bassins | facteurs K, LS, C, occupation du sol, texture du sol, pluie, MNT, cartes RUSLE et Gavrilović | moyennes par sous-bassin (K, LS, C et produit K x LS x C), CN par occupation du sol et groupe hydrologique (texture SoilGrids), relief et longueur (script 11a_sousbassins_attributs.py) | Python (geopandas, rasterio) | EPSG:26191 | data/processed/erosion/musle/sousbassins_attributs.gpkg |
 | Carte d'érosion MUSLE par sous-bassin (3 configurations) | attributs des sous-bassins, pluies NASA POWER | MUSLE de Williams (1975) en jours : Q par SCS-CN, débit de pointe par la formule rationnelle modifiée de SWAT, temps de concentration de Kirpich, pluie mise à l'échelle sur WorldClim (script 11b_musle.py) | Python (numpy) | EPSG:26191 | data/processed/erosion/musle/erosion_musle_sousbassins.gpkg et .csv |
+| Comparaison des trois méthodes d'érosion et analyse de sensibilité | cartes RUSLE (4 variantes de C), Gavrilović (3 variantes de X), MUSLE (3 configurations) | tableaux par sous-bassin (corrélations, accord des classes), matrice de confusion à 30 m (RUSLE / Gavrilović, indice kappa), tests de sensibilité (C, X, Y, Ia, alpha) (script 12_comparaison_methodes.py) | Python (geopandas, rasterio, scipy, matplotlib) | EPSG:26191 | docs/rapport/tableaux/ et docs/rapport/figures/ |
 
 ## Limites et remarques
 - Le MNT Copernicus est un modèle numérique de surface (DSM) : il inclut la canopée et le bâti, pas seulement le sol.
@@ -65,6 +66,8 @@
 - Les groupes hydrologiques du sol sont déduits de la texture SoilGrids (sans mesure d'infiltration) et la condition d'humidité est supposée normale. Les CN viennent de tables américaines (TR-55) appliquées au Maroc.
 - Le temps de concentration est estimé avec la formule de Kirpich à partir de la longueur du sous-bassin (rectangle englobant) et de son dénivelé : il peut être éloigné du cheminement réel de l'eau. Le facteur de fragments grossiers (CFRG) est pris égal à 1.
 - Le résultat est une érosion moyenne par sous-bassin, et non une carte à 30 m.
+- Les trois méthodes ne mesurent pas exactement la même chose : RUSLE et Gavrilović donnent une érosion brute (sol arraché), la MUSLE une production de sédiments par sous-bassin. Leur écart de niveau (rapport d'environ 0,2 entre MUSLE et RUSLE) est donc attendu ; l'accord se juge surtout sur la répartition spatiale des sous-bassins les plus érodés.
+- Aucune des trois méthodes n'a été validée par des mesures (envasement de barrages, transport solide aux stations hydrométriques) : cette validation reste à faire et constitue la principale limite.
 
 ## Références
 - Lehner, B., Grill, G. (2013). Global river hydrography and network routing. Hydrological Processes, 27(15), 2171-2186. https://doi.org/10.1002/hyp.9740
