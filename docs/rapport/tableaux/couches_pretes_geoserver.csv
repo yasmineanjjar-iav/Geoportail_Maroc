@@ -1,0 +1,12 @@
+nom_couche;fichier;type;unite;description;crs;resolution_degres;valeur_nodata
+erosion_rusle_t_ha_an;raster/erosion_rusle_t_ha_an.tif;continu;t/ha/an;Perte de sol RUSLE (facteur C par table, variante centrale);EPSG:4326;0,0003;-9999,0
+erosion_rusle_classes;raster/erosion_rusle_classes.tif;classes;classes 1 à 5 (<5, 5-10, 10-20, 20-50, >50 t/ha/an);Classes d'érosion RUSLE (variante centrale);EPSG:4326;0,0003;0,0
+erosion_gavrilovic_m3_km2_an;raster/erosion_gavrilovic_m3_km2_an.tif;continu;m3/km2/an;Production de sédiments par la méthode de Gavrilović (EPM, variante centrale);EPSG:4326;0,0003;-9999,0
+erosion_gavrilovic_classes;raster/erosion_gavrilovic_classes.tif;classes;classes 1 à 6 (<=50, 50-500, 500-1500, 1500-5000, 5000-20000, >20000 m3/km2/an);Classes d'érosion de Gavrilović (variante centrale);EPSG:4326;0,0003;0,0
+facteur_R;raster/facteur_R.tif;continu;MJ mm ha-1 h-1 an-1;Facteur R, érosivité des pluies;EPSG:4326;0,0003;-9999,0
+facteur_K;raster/facteur_K.tif;continu;t ha h ha-1 MJ-1 mm-1;Facteur K, érodibilité du sol;EPSG:4326;0,0003;-9999,0
+facteur_LS;raster/facteur_LS.tif;continu;sans unité;Facteur LS, longueur et inclinaison de pente;EPSG:4326;0,0003;-9999,0
+facteur_C_ndvi;raster/facteur_C_ndvi.tif;continu;sans unité (0 à 1);Facteur C déduit du NDVI;EPSG:4326;0,0003;-9999,0
+ndvi_moyen_2025;raster/ndvi_moyen_2025.tif;continu;sans unité;NDVI moyen annuel 2025 (Sentinel-2);EPSG:4326;0,0003;-9999,0
+occupation_sol_2021;raster/occupation_sol_2021.tif;classes;codes ESA WorldCover (10, 20, 30, 40, 50, 60, 80, 90);Occupation du sol ESA WorldCover 2021;EPSG:4326;0,0003;0,0
+mnt_altitude_m;raster/mnt_altitude_m.tif;continu;m;Altitude (MNT Copernicus GLO-30);EPSG:4326;0,0003;-9999,0
