@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Test du traitement WPS : statistique zonale</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+  label { margin-right: 1rem; }
+  button { padding: .4rem 1rem; }
+  table { border-collapse: collapse; margin-top: 1rem; }
+  td, th { border: 1px solid #999; padding: .3rem .8rem; text-align: right; }
+  .err { color: #b00020; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Statistique zonale par WPS</h1>
+<p>Calcule, avec le traitement GeoServer <code>ras:RasterZonalStatistics</code>, les statistiques d'une couche sur un sous-bassin du Sebou (les pixels sans données sont exclus).</p>
+<p>
+  <label>Couche
+    <select id="couche">
+      <option value="erosion_rusle_t_ha_an|t/ha/an">Érosion RUSLE (t/ha/an)</option>
+      <option value="erosion_gavrilovic_m3_km2_an|m³/km²/an">Érosion de Gavrilović (m³/km²/an)</option>
+      <option value="mnt_altitude_m|m">Altitude (m)</option>
+    </select>
+  </label>
+  <label>Sous-bassin n°
+    <input id="zone" type="number" min="1" max="41" value="20" style="width:4rem">
+  </label>
+  <button id="go">Calculer</button>
+</p>
+<div id="sortie"></div>
+<script>
+const BBOX = [-6.7755, 33.0144, -3.7731, 35.1483];
+const CLASSES = { erosion_rusle_t_ha_an: "erosion_rusle_classes", erosion_gavrilovic_m3_km2_an: "erosion_gavrilovic_classes" };
+const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+function urlWcs(couche) {
+  return "http://geoserver/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=geoportail:" + couche +
+    "&crs=EPSG:4326&bbox=" + BBOX.join(",") + "&width=1000&height=711&format=GeoTIFF";
+}
+
+function requeteXml(couche, zone) {
+  const wfs = "http://geoserver/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=geoportail:erosion_sousbassins" +
+    "&outputFormat=GML2&CQL_FILTER=" + encodeURIComponent("id=" + zone);
+  const classes = CLASSES[couche]
+    ? '<wps:Input><ows:Identifier>classification</ows:Identifier><wps:Reference mimeType="image/tiff" xlink:href="' + attr(urlWcs(CLASSES[couche])) + '" method="GET"/></wps:Input>'
+    : "";
+  return '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<wps:Execute version="1.0.0" service="WPS" xmlns:wps="http://www.opengis.net/wps/1.0.0" ' +
+    'xmlns:ows="http://www.opengis.net/ows/1.1" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+    '<ows:Identifier>ras:RasterZonalStatistics</ows:Identifier><wps:DataInputs>' +
+    '<wps:Input><ows:Identifier>data</ows:Identifier><wps:Reference mimeType="image/tiff" xlink:href="' + attr(urlWcs(couche)) + '" method="GET"/></wps:Input>' +
+    '<wps:Input><ows:Identifier>zones</ows:Identifier><wps:Reference mimeType="text/xml; subtype=wfs-collection/1.0" xlink:href="' + attr(wfs) + '" method="GET"/></wps:Input>' +
+    classes +
+    '</wps:DataInputs><wps:ResponseForm><wps:RawDataOutput mimeType="application/json"><ows:Identifier>statistics</ows:Identifier></wps:RawDataOutput></wps:ResponseForm></wps:Execute>';
+}
+
+function fusion(elements, filtrer) {
+  let lignes = elements.map(f => f.properties);
+  if (filtrer) {
+    lignes = lignes.filter(p => {
+      const cle = Object.keys(p).find(c => c.toLowerCase().startsWith("class"));
+      return !cle || (p[cle] != null && Number(p[cle]) !== 0);
+    });
+  }
+  if (!lignes.length) return null;
+  const n = lignes.reduce((a, p) => a + Number(p.count), 0);
+  const somme = lignes.reduce((a, p) => a + Number(p.sum), 0);
+  const moyenne = somme / n;
+  const variance = lignes.reduce((a, p) => a + Number(p.count) * (Number(p.stddev) ** 2 + Number(p.avg) ** 2), 0) / n - moyenne ** 2;
+  return { count: n, min: Math.min(...lignes.map(p => Number(p.min))), max: Math.max(...lignes.map(p => Number(p.max))),
+           sum: somme, avg: moyenne, stddev: Math.sqrt(Math.max(variance, 0)) };
+}
+
+document.getElementById("go").onclick = async () => {
+  const [couche, unite] = document.getElementById("couche").value.split("|");
+  const zone = document.getElementById("zone").value;
+  const sortie = document.getElementById("sortie");
+  sortie.textContent = "Calcul en cours (10 à 20 secondes)...";
+  const debut = performance.now();
+  try {
+    const reponse = await fetch("/geoserver/wps", { method: "POST", headers: { "Content-Type": "text/xml" }, body: requeteXml(couche, zone) });
+    const texte = await reponse.text();
+    let donnees;
+    try { donnees = JSON.parse(texte); }
+    catch (e) { sortie.innerHTML = '<p class="err" id="e"></p>'; document.getElementById("e").textContent = "Réponse inattendue : " + texte.slice(0, 600); return; }
+    const p = fusion(donnees.features || [], !!CLASSES[couche]);
+    if (!p) { sortie.textContent = "Aucun résultat : sous-bassin introuvable ou sans valeur."; return; }
+    const lignes = [["Nombre de pixels", p.count], ["Minimum", p.min], ["Maximum", p.max], ["Moyenne", p.avg], ["Écart-type", p.stddev], ["Somme", p.sum]]
+      .map(([nom, v]) => "<tr><th>" + nom + "</th><td>" + Number(v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + "</td></tr>").join("");
+    const duree = ((performance.now() - debut) / 1000).toFixed(1);
+    sortie.innerHTML = "<p>Sous-bassin " + zone + " : " + couche + " (" + unite + "), calculé en " + duree + " s</p><table>" + lignes + "</table>";
+  } catch (erreur) { sortie.textContent = "Erreur : " + erreur; }
+};
+</script>
+</body>
+</html>

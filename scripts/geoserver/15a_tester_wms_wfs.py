@@ -64,7 +64,7 @@ TESTS = [
     ("Sous-bassins du consensus (top 10 d'au moins 2 méthodes)", dict(CQL_FILTER="nb_top10>=2")),
     ("RUSLE > 30 t/ha/an et surface > 500 km2", dict(CQL_FILTER="rusle_tha>30 AND surf_km2>500")),
     ("MUSLE entre 10 et 25 t/ha/an", dict(CQL_FILTER="musle_tha BETWEEN 10 AND 25")),
-    ("Sous-bassins 16, 17, 18, 19, 22 et 23", dict(CQL_FILTER="id IN (16,17,18,19,22,23)")),
+    ("Sous-bassins 16, 17, 18, 19, 22 et 23", dict(CQL_FILTER="id=16 OR id=17 OR id=18 OR id=19 OR id=22 OR id=23")),
     ("Classe d'érosion RUSLE très forte (5)", dict(CQL_FILTER="cl_rusle=5")),
     ("Rectangle (bbox) autour de Fès", dict(bbox="-5.5,33.8,-4.6,34.4,EPSG:4326")),
 ]
