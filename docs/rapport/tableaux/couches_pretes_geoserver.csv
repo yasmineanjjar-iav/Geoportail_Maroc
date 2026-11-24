@@ -10,3 +10,7 @@ facteur_C_ndvi;raster/facteur_C_ndvi.tif;continu;sans unité (0 à 1);Facteur C 
 ndvi_moyen_2025;raster/ndvi_moyen_2025.tif;continu;sans unité;NDVI moyen annuel 2025 (Sentinel-2);EPSG:4326;0,0003;-9999,0
 occupation_sol_2021;raster/occupation_sol_2021.tif;classes;codes ESA WorldCover (10, 20, 30, 40, 50, 60, 80, 90);Occupation du sol ESA WorldCover 2021;EPSG:4326;0,0003;0,0
 mnt_altitude_m;raster/mnt_altitude_m.tif;continu;m;Altitude (MNT Copernicus GLO-30);EPSG:4326;0,0003;-9999,0
+agb_methode2_rf;raster/agb_methode2_rf.tif;continu;t/ha;Biomasse aérienne (AGB), méthode 2 : forêt aléatoire;EPSG:4326;0,0003;-9999,0
+agb_methode1_ndvi;raster/agb_methode1_ndvi.tif;continu;t/ha;Biomasse aérienne (AGB), méthode 1 : relation NDVI;EPSG:4326;0,0003;-9999,0
+agb_cci_reference;raster/agb_cci_reference.tif;continu;t/ha;Biomasse aérienne (AGB), référence ESA CCI Biomass v6.0 (2022);EPSG:4326;0,0003;-9999,0
+agb_methode2_classes;raster/agb_methode2_classes.tif;classes;classes 1 à 5;Classes de biomasse aérienne (méthode 2);EPSG:4326;0,0003;0,0
