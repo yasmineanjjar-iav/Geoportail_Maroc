@@ -1,0 +1,10 @@
+methode;perimetre;r2;rmse_t_ha;mae_t_ha;biais_t_ha
+Référence naïve (moyenne par classe);tous;0,088;25,99;19,48;0,01
+Méthode 1 : NDVI (relation saturante);tous;0,216;24,1;18,17;0,47
+Méthode 2 : forêt aléatoire;tous;0,413;20,86;15,18;-0,47
+Référence naïve (moyenne par classe);Arbres;-0,004;30,38;23,77;-0,06
+Méthode 1 : NDVI (relation saturante);Arbres;0,158;27,82;21,79;0,88
+Méthode 2 : forêt aléatoire;Arbres;0,376;23,96;18,06;-1,07
+Référence naïve (moyenne par classe);Arbustes;-0,018;17,64;13,16;0,11
+Méthode 1 : NDVI (relation saturante);Arbustes;0,028;17,23;12,83;-0,13
+Méthode 2 : forêt aléatoire;Arbustes;0,244;15,2;10,93;0,41
