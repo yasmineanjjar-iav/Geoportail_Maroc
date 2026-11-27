@@ -160,7 +160,7 @@ for var, (nom_var, unite, style) in VARIABLES.items():
 
 # ------------------------------------------------------------------ tests
 print("\nDates annoncées par le WMS (dimension TIME) :")
-caps = requests.get(f"{BASE}/{WS}/wms", params=dict(service="WMS", version="1.1.1", request="GetCapabilities"),
+caps = requests.get(f"{BASE}/wms", params=dict(service="WMS", version="1.1.1", request="GetCapabilities"),
                     timeout=300).text
 blocs = re.split(r"<Layer[ >]", caps)
 tableau = []

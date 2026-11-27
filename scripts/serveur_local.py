@@ -23,7 +23,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
             self.send_error(502, f"GeoServer injoignable : {erreur}")
             return
         self.send_response(r.status_code)
-        for cle in ("Content-Type", "Cache-Control", "WWW-Authenticate"):
+        for cle in ("Content-Type", "Cache-Control"):
             if cle in r.headers:
                 self.send_header(cle, r.headers[cle])
         self.send_header("Content-Length", str(len(r.content)))
