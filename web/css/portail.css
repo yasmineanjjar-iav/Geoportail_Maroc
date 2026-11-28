@@ -1,0 +1,58 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #222; }
+body { display: flex; flex-direction: column; }
+header { background: #1b4332; color: #fff; padding: 8px 16px; }
+header h1 { margin: 0; font-size: 18px; }
+.sous-titre { font-size: 12px; opacity: .85; }
+#app { flex: 1; display: flex; min-height: 0; }
+#panneau { width: 390px; min-width: 390px; background: #f6f8f6; border-right: 1px solid #ccc; display: flex; flex-direction: column; min-height: 0; }
+#onglets { display: flex; flex-wrap: wrap; background: #d8e2dc; }
+#onglets button { flex: 1; border: 0; padding: 8px 4px; background: transparent; cursor: pointer; font-size: 12px; }
+#onglets button.actif { background: #f6f8f6; font-weight: bold; border-bottom: 3px solid #1b4332; }
+.onglet { display: none; padding: 10px; overflow-y: auto; flex: 1; }
+.onglet.actif { display: block; }
+.onglet h3 { margin: 10px 0 4px; font-size: 14px; color: #1b4332; }
+.onglet input[type=search], .onglet input[type=text], #wfs-val, #wfs-cql, #id-user, #id-mdp { width: 100%; padding: 5px; margin: 3px 0; }
+.options { margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+select { max-width: 100%; padding: 3px; }
+button { padding: 5px 10px; cursor: pointer; }
+.groupe h3 { background: #d8e2dc; padding: 4px 6px; margin: 10px 0 4px; }
+.couche { border-bottom: 1px solid #e0e6e2; padding: 4px 2px; }
+.couche .ligne { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.couche label { flex: 1; cursor: pointer; }
+.couche .mini { padding: 1px 6px; font-size: 13px; }
+.couche .reglages { display: flex; gap: 6px; align-items: center; margin: 2px 0 0 22px; }
+.couche .reglages input[type=range] { width: 110px; }
+.couche .legende { margin: 4px 0 4px 22px; background: #fff; padding: 4px; border: 1px solid #ddd; }
+.couche .legende img { max-width: 100%; }
+.verrou { font-size: 12px; }
+#zone-carte { flex: 1; position: relative; min-width: 0; }
+#carte, #comparaison { position: absolute; inset: 0; }
+#comparaison { display: flex; gap: 3px; }
+#comparaison[hidden] { display: none; }
+.demi { flex: 1; position: relative; }
+#carteG, #carteD { position: absolute; inset: 0; }
+.etiquette { position: absolute; top: 8px; left: 50px; z-index: 5; background: rgba(255,255,255,.9); padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+#temps { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 6; background: rgba(255,255,255,.95); padding: 6px 12px; border-radius: 6px; box-shadow: 0 1px 5px rgba(0,0,0,.3); display: flex; align-items: center; gap: 8px; }
+#temps[hidden] { display: none; }
+#temps-curseur { width: 280px; }
+#info-clic { position: absolute; left: 10px; bottom: 34px; z-index: 6; width: 380px; max-height: 60%; overflow-y: auto; background: rgba(255,255,255,.97); padding: 8px 10px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+#info-clic[hidden] { display: none; }
+#info-clic .fermer { float: right; }
+#info-clic table, #wfs-res table, #wps-res table, #fiche table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 4px 0; }
+#info-clic td, #info-clic th, #wfs-res td, #wfs-res th, #wps-res td, #wps-res th, #fiche td, #fiche th { border: 1px solid #ccc; padding: 2px 5px; text-align: left; }
+#wfs-res tr[data-i] { cursor: pointer; }
+#wfs-res tr[data-i]:hover { background: #e8f0ec; }
+#message { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 8; background: #1b4332; color: #fff; padding: 6px 14px; border-radius: 4px; }
+#message.erreur { background: #b00020; }
+#message[hidden] { display: none; }
+#pied { position: absolute; right: 8px; bottom: 6px; z-index: 6; background: rgba(255,255,255,.85); padding: 2px 6px; font-size: 11px; }
+.aide { color: #555; font-size: 12px; }
+.formulaire { display: flex; gap: 4px; }
+.formulaire select:first-child { flex: 2; }
+#etat-connexion { display: block; margin-top: 4px; font-size: 12px; }
+dialog { width: min(760px, 92vw); max-height: 88vh; overflow-y: auto; border: 1px solid #888; border-radius: 6px; }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+.fermer { float: right; }
+dialog h2 { margin-top: 0; color: #1b4332; font-size: 17px; }
+dialog h3 { margin: 12px 0 4px; font-size: 14px; color: #1b4332; border-bottom: 1px solid #ddd; }

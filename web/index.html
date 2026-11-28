@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Géoportail environnemental et climatique du Maroc</title>
+<link rel="stylesheet" href="lib/ol.css">
+<link rel="stylesheet" href="css/portail.css">
+</head>
+<body>
+<header>
+  <h1>Géoportail environnemental et climatique du Maroc</h1>
+  <span class="sous-titre">Zone test : bassin du Sebou · érosion, biomasse aérienne, projections climatiques</span>
+</header>
+<div id="app">
+  <aside id="panneau">
+    <nav id="onglets">
+      <button data-onglet="couches" class="actif">Couches</button>
+      <button data-onglet="comparer">Comparer</button>
+      <button data-onglet="wfs">Requêtes WFS</button>
+      <button data-onglet="wps">Statistique zonale</button>
+      <button data-onglet="apropos">À propos</button>
+    </nav>
+
+    <section id="onglet-couches" class="onglet actif">
+      <input id="recherche" type="search" placeholder="Rechercher une couche (érosion, biomasse, sécheresse...)">
+      <div class="options">
+        <label>Fond de carte
+          <select id="fond"><option value="osm">OpenStreetMap</option><option value="aucun">Aucun fond</option></select>
+        </label>
+        <label><input type="checkbox" id="contours"> Contours des sous-bassins</label>
+        <label title="Sert les couches statiques par tuiles mises en cache (WMTS, GeoWebCache)">
+          <input type="checkbox" id="tuiles"> Tuiles en cache (WMTS)
+        </label>
+      </div>
+      <details id="connexion">
+        <summary>Connexion analyste (couches réservées)</summary>
+        <input id="id-user" placeholder="Utilisateur" autocomplete="off">
+        <input id="id-mdp" type="password" placeholder="Mot de passe" autocomplete="off">
+        <button id="btn-connexion">Se connecter</button>
+        <span id="etat-connexion"></span>
+      </details>
+      <div id="liste-couches"></div>
+    </section>
+
+    <section id="onglet-comparer" class="onglet">
+      <p>Deux cartes côte à côte, <b>synchronisées</b> (zoom et déplacement). Choisis une couche pour chaque côté, par exemple le même indicateur sous deux scénarios, ou deux méthodes d'érosion.</p>
+      <h3>Carte de gauche</h3>
+      <select id="cmp-g"></select> <select id="cmp-g-temps"></select>
+      <h3>Carte de droite</h3>
+      <select id="cmp-d"></select> <select id="cmp-d-temps"></select>
+      <p><button id="btn-comparer">Lancer la comparaison</button></p>
+      <p class="aide">Un clic sur l'une des cartes affiche les valeurs des deux couches au même point.</p>
+    </section>
+
+    <section id="onglet-wfs" class="onglet">
+      <p>Interroge la couche <b>geoportail:erosion_sousbassins</b> (41 sous-bassins) par un filtre <b>CQL</b> envoyé au service WFS de GeoServer.</p>
+      <div class="formulaire">
+        <select id="wfs-champ"></select>
+        <select id="wfs-op"><option>&gt;=</option><option>&gt;</option><option>&lt;=</option><option>&lt;</option><option>=</option></select>
+        <input id="wfs-val" placeholder="valeur (ou 16,17,18 pour des numéros)">
+      </div>
+      <label><input type="checkbox" id="wfs-vue"> Limiter à la vue actuelle de la carte</label>
+      <details><summary>Filtre CQL avancé (remplace le formulaire)</summary>
+        <input id="wfs-cql" placeholder="ex. rusle_tha>30 AND surf_km2>500">
+      </details>
+      <p><button id="wfs-go">Rechercher</button> <button id="wfs-clear">Effacer</button></p>
+      <p id="wfs-requete" class="aide"></p>
+      <div id="wfs-res"></div>
+      <p id="wfs-export" hidden><button id="wfs-csv">Exporter en CSV</button> <button id="wfs-json">Exporter en GeoJSON</button></p>
+    </section>
+
+    <section id="onglet-wps" class="onglet">
+      <p>Traitement WPS <b>ras:RasterZonalStatistics</b> de GeoServer : statistiques d'une couche sur un sous-bassin (raster ramené à environ 300 m, 10 à 20 secondes).</p>
+      <p><select id="wps-couche"></select></p>
+      <p><select id="wps-zone"></select></p>
+      <p><button id="wps-go">Calculer</button> <button id="wps-clear">Effacer le résultat</button></p>
+      <div id="wps-res"></div>
+    </section>
+
+    <section id="onglet-apropos" class="onglet">
+      <h3>Objectif</h3>
+      <p>Naviguer, visualiser, interroger et comparer des données environnementales et climatiques du Maroc, produites selon des méthodes documentées et publiées avec GeoServer. La <b>zone test</b> est le bassin du Sebou (environ 37 800 km²).</p>
+      <h3>Données et méthodes</h3>
+      <ul>
+        <li><b>Érosion</b> : RUSLE (4 variantes du facteur C), Gavrilović (EPM), MUSLE par sous-bassin.</li>
+        <li><b>Biomasse aérienne</b> : deux méthodes empiriques (relation NDVI, forêt aléatoire) calibrées sur ESA CCI Biomass.</li>
+        <li><b>Projections climatiques</b> : NEX-GDDP-CMIP6 (3 modèles, SSP2-4.5 et SSP5-8.5), températures, pluies et années sèches (SPI).</li>
+        <li>Chaque couche a sa fiche <b>ISO 19115</b> (bouton ⓘ) avec la méthode, les sources, les licences et les limites.</li>
+      </ul>
+      <h3>Limites générales</h3>
+      <ul>
+        <li>Résultats modélisés, sans validation par des mesures de terrain ; à lire comme des ordres de grandeur et des fourchettes.</li>
+        <li>Données de périodes différentes (climat 1970-2000, occupation du sol 2021, NDVI 2025, AGB 2022).</li>
+        <li>Projections : 3 modèles seulement, résolution d'origine de 25 km.</li>
+      </ul>
+      <h3>Sources</h3>
+      <p>Copernicus DEM, WorldClim 2.1, SoilGrids 2.0, ESA WorldCover 2021, Sentinel-2, NASA POWER, ESA Biomass CCI, NASA NEX-GDDP-CMIP6, HydroBASINS. Fond de carte © contributeurs OpenStreetMap.</p>
+    </section>
+  </aside>
+
+  <main id="zone-carte">
+    <div id="carte"></div>
+    <div id="comparaison" hidden>
+      <div class="demi"><div id="carteG"></div><div class="etiquette" id="etiquette-g"></div></div>
+      <div class="demi"><div id="carteD"></div><div class="etiquette" id="etiquette-d"></div></div>
+    </div>
+    <div id="temps" hidden>
+      <button id="temps-play" title="Animer">▶</button>
+      <input id="temps-curseur" type="range" min="0" max="12" step="1" value="12">
+      <span id="temps-etiquette"></span>
+    </div>
+    <div id="info-clic" hidden></div>
+    <div id="message" hidden></div>
+    <div id="pied"></div>
+  </main>
+</div>
+
+<dialog id="fiche">
+  <button id="fiche-fermer" class="fermer">✕</button>
+  <div id="fiche-contenu"></div>
+</dialog>
+
+<script src="lib/ol.js"></script>
+<script src="js/portail.js"></script>
+</body>
+</html>
